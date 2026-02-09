@@ -6,17 +6,11 @@ import java.sql.*;
 import java.util.*;
 
 public class CaseService {
-
-    private final Connection connection;
-
-    public CaseService() throws SQLException {
-        this.connection = DatabaseConnection.getConnection();
-    }
-
     // add new case
     public boolean addCase(Case newCase) {
         String query = "INSERT INTO cases (title, description, region, status, suspect, urgency, date) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, newCase.getTitle());
             stmt.setString(2, newCase.getDescription());
             stmt.setString(3, newCase.getRegion());
@@ -37,12 +31,13 @@ public class CaseService {
         List<Case> caseList = new ArrayList<>();
         String query = "SELECT * FROM cases";
 
-        try (PreparedStatement stmt = connection.prepareStatement(query);
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query);
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
                 Case c = new Case(
-                        rs.getInt("CaseId"),
+                        rs.getInt("caseId"),
                         rs.getString("title"),
                         rs.getString("description"),
                         rs.getString("region"),
@@ -67,25 +62,26 @@ public class CaseService {
         List<Case> results = new ArrayList<>();
         String query = "SELECT * FROM cases WHERE title LIKE ? OR suspect LIKE ? OR region LIKE ?";
 
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
             String wildcardKeyword = "%" + keyword + "%";
             stmt.setString(1, wildcardKeyword);
             stmt.setString(2, wildcardKeyword);
             stmt.setString(3, wildcardKeyword);
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                Case c = new Case(
-                        rs.getInt("CaseId"),
-                        rs.getString("title"),
-                        rs.getString("description"),
-                        rs.getString("region"),
-                        rs.getString("status"),
-                        rs.getString("suspect"),
-                        rs.getString("urgency"),
-                        rs.getString("date")
-                );
-                results.add(c);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Case c = new Case(
+                            rs.getInt("caseId"),
+                            rs.getString("title"),
+                            rs.getString("description"),
+                            rs.getString("region"),
+                            rs.getString("status"),
+                            rs.getString("suspect"),
+                            rs.getString("urgency"),
+                            rs.getString("date")
+                    );
+                    results.add(c);
+                }
             }
 
         } catch (SQLException e) {
@@ -98,8 +94,9 @@ public class CaseService {
 
     //update a case
     public boolean updateCase(Case updatedCase) {
-        String query = "UPDATE cases SET title=?, description=?, region=?, status=?, suspect=?, urgency=?, date=? WHERE id=?";
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        String query = "UPDATE cases SET title=?, description=?, region=?, status=?, suspect=?, urgency=?, date=? WHERE caseId=?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, updatedCase.getTitle());
             stmt.setString(2, updatedCase.getDescription());
             stmt.setString(3, updatedCase.getRegion());
@@ -119,7 +116,8 @@ public class CaseService {
     //delete case
     public boolean deleteCase(int caseId) {
         String query = "DELETE FROM cases WHERE caseId=?";
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, caseId);
             int rowsDeleted = stmt.executeUpdate();
             return rowsDeleted > 0;

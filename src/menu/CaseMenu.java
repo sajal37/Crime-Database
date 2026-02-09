@@ -6,23 +6,13 @@ import models.Case;
 import service.CaseService;
 
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
 public class CaseMenu {
     private static final Scanner scanner = new Scanner(System.in);
-    private static CaseService caseService;
+    private static final CaseService caseService = new CaseService();
     private static final CaseQueue caseQueue = new CaseQueue();
-
-
-    static {
-        try {
-            caseService = new CaseService();
-        } catch (SQLException e) {
-            System.out.println("Database error: " + e.getMessage());
-        }
-    }
 
     public static void showCaseMenu() {
         while (true) {

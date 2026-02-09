@@ -3,23 +3,12 @@ package menu;
 import models.Suspect;
 import service.SuspectService;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
 public class SuspectMenu {
     private static final Scanner scanner = new Scanner(System.in);
-    private static SuspectService suspectService;
-
-
-    static {
-        try {
-            suspectService = new SuspectService();
-        } catch (SQLException e) {
-            System.out.println("Failed to connect to database: " + e.getMessage());
-            System.exit(1);
-        }
-    }
+    private static final SuspectService suspectService = new SuspectService();
 
     public static void showSuspectMenu() {
         while (true) {
